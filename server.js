@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const sqlite3 = require('sqlite3').verbose();
+const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -15,20 +15,35 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('.'));
 
-// Initialize SQLite Database
-const db = new sqlite3.Database('./interview_app.db', (err) => {
+// Initialize Postgres Database
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+});
+
+pool.connect((err) => {
   if (err) {
-    console.error('Error opening database:', err.message);
+    console.error('Error connecting to Postgres:', err.message);
   } else {
-    console.log('Connected to SQLite database');
+    console.log('Connected to Postgres database');
     initDatabase();
   }
 });
 
 // Initialize Database Tables
-function initDatabase() {
-  // Create Users Table
-  db.run(`
+async function initDatabase() {
+  try {
+    // Create Users Table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        role VARCHAR(20) DEFAULT 'user',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);
+
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -39,8 +54,18 @@ function initDatabase() {
     )
   `);
 
-  // Create Questions Table
-  db.run(`
+    // Create Questions Table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS questions (
+        id SERIAL PRIMARY KEY,
+        category VARCHAR(50) NOT NULL,
+        question_text TEXT NOT NULL,
+        options JSONB NOT NULL,
+        correct_answer INTEGER NOT NULL,
+        difficulty VARCHAR(20) DEFAULT 'medium',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`);`
+
     CREATE TABLE IF NOT EXISTS questions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       category TEXT NOT NULL,

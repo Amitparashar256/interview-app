@@ -1,9 +1,10 @@
-# Redesign Index.html - Remove Half Image, Full BG, Simpler Style
+# Deployment TODO
 
-## Steps:
-- [x] 1. Create TODO.md (done)
-- [x] 2. Edit index.html: Remove .login-image-section, center form in single container (done)
-- [x] 3. Edit css/login.css: Add full-page bg, remove glassy/image-section styles, simplify design (done - created new-login.css)
-- [x] 4. Verify changes (refresh http://localhost:3000) - Full nice bg added, half image removed, simple professional style, form centered & functional
-- [x] 5. Update TODO.md with progress (done)
-- [x] 6. Complete task
+- [ ] 1. Add pg dependency, update server.js to Postgres
+- [ ] 2. Create .env.example
+- [ ] 3. Update README.md with deploy instructions
+- [ ] 4. Test Postgres locally
+- [ ] 5. Commit and push updates
+- [ ] 6. Deploy backend to Render
+- [ ] 7. Deploy frontend to Netlify/Vercel
+- [ ] 8. Complete
